@@ -1,113 +1,128 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- * @flow strict-local
- */
-
+import 'react-native-gesture-handler';
 import React from 'react';
-import {
-  SafeAreaView,
-  StyleSheet,
-  ScrollView,
-  View,
-  Text,
-  StatusBar,
-} from 'react-native';
+import { Button, Text, TextInput, View, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 
-import {
-  Header,
-  LearnMoreLinks,
-  Colors,
-  DebugInstructions,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
+import MParticle from 'react-native-mparticle'
 
-const App: () => React$Node = () => {
+const Stack = createStackNavigator();
+
+const LoginScreen = ({ navigation }) => {
+    MParticle.logEvent('login_screen', MParticle.EventType.Other, { 'screen_id': '0' })
   return (
-    <>
-      <StatusBar barStyle="dark-content" />
-      <SafeAreaView>
-        <ScrollView
-          contentInsetAdjustmentBehavior="automatic"
-          style={styles.scrollView}>
-          <Header />
-          {global.HermesInternal == null ? null : (
-            <View style={styles.engine}>
-              <Text style={styles.footer}>Engine: Hermes</Text>
-            </View>
-          )}
-          <View style={styles.body}>
-            <View style={styles.sectionContainer}>
-              <Text style={styles.sectionTitle}>Step One</Text>
-              <Text style={styles.sectionDescription}>
-                Edit <Text style={styles.highlight}>App.js</Text> to change this
-                screen and then come back to see your edits.
-              </Text>
-            </View>
-            <View style={styles.sectionContainer}>
-              <Text style={styles.sectionTitle}>See Your Changes</Text>
-              <Text style={styles.sectionDescription}>
-                <ReloadInstructions />
-              </Text>
-            </View>
-            <View style={styles.sectionContainer}>
-              <Text style={styles.sectionTitle}>Debug</Text>
-              <Text style={styles.sectionDescription}>
-                <DebugInstructions />
-              </Text>
-            </View>
-            <View style={styles.sectionContainer}>
-              <Text style={styles.sectionTitle}>Learn More</Text>
-              <Text style={styles.sectionDescription}>
-                Read the docs to discover what to do next:
-              </Text>
-            </View>
-            <LearnMoreLinks />
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </>
+    <View style={styles.container}>
+      <Text style={styles.title}>Login</Text>
+      <TextInput placeholder="Email" style={styles.input} />
+      <TextInput placeholder="Password" secureTextEntry style={styles.input} />
+          <Button title="Login" onPress={() => {
+              MParticle.Identity.getCurrentUser((currentUser) => {
+                  console.debug(currentUser.userID);
+              });
+              var request = new MParticle.IdentityRequest();
+              request.email = 'truc.nguyen@akadigital.vn';
+
+              MParticle.Identity.identify(request, (error, userId) => {
+                  if (error) {
+                      console.debug(error); //error is an MParticleError
+                  } else {
+                      console.debug(userId);
+                  }
+              });
+              
+              var request = new MParticle.IdentityRequest();
+              request.other = '083099008066_IDC';
+
+              MParticle.Identity.login(request, (error, userId) => {
+                  if (error) {
+                      console.debug(error); //error is an MParticleError
+                  } else {
+                      console.debug(userId);
+                  }
+              });
+              
+              //MParticle.setUserAttribute(MParticle.UserAttributeType.FirstName, 'Truc Nguyen')
+              navigation.replace('Home')
+          }} />
+      <Button
+        title="Go to Signup"
+          onPress={() => {
+              navigation.navigate('Signup')
+          }}
+      />
+    </View>
+  );
+};
+
+const SignupScreen = ({ navigation }) => {
+    MParticle.logEvent('signup_screen', MParticle.EventType.Other, { 'screen_id': '1' })
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Signup</Text>
+      <TextInput placeholder="Name" style={styles.input} />
+      <TextInput placeholder="Email" style={styles.input} />
+      <TextInput placeholder="Password" secureTextEntry style={styles.input} />
+      <Button title="Signup" onPress={() => navigation.replace('Home')} />
+      <Button
+        title="Go to Login"
+        onPress={() => navigation.navigate('Login')}
+      />
+    </View>
+  );
+};
+
+const HomeScreen = ({ navigation }) => {
+    MParticle.logEvent('home_screen', MParticle.EventType.Other, { 'screen_id': '2' })
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Home Screen</Text>
+      <Button title="Logout" onPress={() => navigation.replace('Login')} />
+    </View>
+  );
+};
+
+const App = () => {
+  return (
+          <NavigationContainer
+            linking={{
+              prefixes: ['aka://'],
+              config: {
+                screens: {
+                  Home: 'banking/home',      // aka://banking/home
+                  Login: 'banking/login',    // aka://banking/login
+                  Signup: 'banking/signup',  // aka://banking/signup
+                },
+              },
+            }}
+          >
+            <Stack.Navigator initialRouteName="Login">
+              <Stack.Screen name="Login" component={LoginScreen} />
+              <Stack.Screen name="Signup" component={SignupScreen} />
+              <Stack.Screen name="Home" component={HomeScreen} />
+            </Stack.Navigator>
+          </NavigationContainer>
+
   );
 };
 
 const styles = StyleSheet.create({
-  scrollView: {
-    backgroundColor: Colors.lighter,
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 16,
   },
-  engine: {
-    position: 'absolute',
-    right: 0,
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginBottom: 24,
+    textAlign: 'center',
   },
-  body: {
-    backgroundColor: Colors.white,
-  },
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: Colors.black,
-  },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-    color: Colors.dark,
-  },
-  highlight: {
-    fontWeight: '700',
-  },
-  footer: {
-    color: Colors.dark,
-    fontSize: 12,
-    fontWeight: '600',
-    padding: 4,
-    paddingRight: 12,
-    textAlign: 'right',
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 12,
   },
 });
 
